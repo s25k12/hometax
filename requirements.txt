@@ -1,0 +1,7 @@
+google-api-python-client
+google-auth
+google-auth-oauthlib
+fpdf2
+matplotlib
+notion-client
+python-dotenv
