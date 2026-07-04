@@ -8,6 +8,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 TMP_DIR = Path(__file__).resolve().parent.parent / ".tmp"
 
 SHORTS_MAX_SECONDS = 60

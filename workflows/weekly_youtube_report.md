@@ -11,7 +11,9 @@ pip install -r requirements.txt
 ```
 
 `.env`에 다음 값이 모두 있는지 확인 (없으면 중단하고 사장님께 보고):
-`YOUTUBE_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`, `NOTION_TOKEN`, `NOTION_VIDEOS_DB_ID`, `NOTION_REPORTS_DB_ID`
+`YOUTUBE_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN`, `NOTION_TOKEN`, `NOTION_VIDEOS_DATA_SOURCE_ID`, `NOTION_REPORTS_DATA_SOURCE_ID`
+
+(Notion은 2025년 이후 "데이터베이스 안에 데이터 소스" 구조로 바뀌어서, 행을 추가할 때는 `NOTION_VIDEOS_DB_ID`가 아니라 `NOTION_VIDEOS_DATA_SOURCE_ID`를 써야 한다. DB_ID는 URL 확인 등 참고용으로만 남겨둠.)
 
 ## 1. 채널 발굴
 
@@ -28,6 +30,10 @@ python tools/youtube_collect_videos.py
 → `.tmp/collected_videos.json` 생성 (최근 7일 내 업로드된 영상 상세 데이터)
 
 수집된 영상이 5개 미만이면, `lookback_days`를 14일로 늘려서 `youtube_collect_videos.collect_recent_videos(channel_ids, lookback_days=14)`를 다시 실행 (콘텐츠가 적은 주간 대비).
+
+## 2-1. 세무 무관 영상 걸러내기 (Agent가 직접 판단)
+
+키워드 검색은 "절세"처럼 세금과 무관한 동음이의어(예: 절세미녀=絶世美女)나 태그가 겹치는 영상(뉴스, 일반 재테크, 건강/생활 정보 등)을 같이 데려올 수 있다. `.tmp/collected_videos.json`을 훑어보고, 제목/채널이 세무와 명백히 무관한 항목(정치 뉴스, 일반 주식시황 브리핑, 건강 정보, 드라마 클립 등)을 제거한 뒤 같은 파일에 덮어쓴다. 이후 단계(통계 계산, 차트, Notion 저장)는 모두 이 정제된 목록을 기준으로 진행한다.
 
 ## 3. 포맷/참여율 통계 계산
 
@@ -97,4 +103,5 @@ python tools/notion_upsert_videos.py
 - **Gmail 발송 실패 (인증 만료 등)**: 재시도 1회. 계속 실패하면 PDF는 `.tmp/weekly_report.pdf`에 남겨두고 사장님께 수동 확인 요청.
 - **Notion 저장 실패**: 몇 건까지 저장됐는지 확인 후 나머지만 재시도 (중복 저장 방지를 위해 처음부터 다시 돌리지 않음).
 - **API 키/크레딧을 추가로 소모하는 재시도**는 claude.md 규칙대로 사장님께 먼저 확인 후 진행.
+- **네트워크 순간 오류 (연결 타임아웃 등)**: Gmail/Notion 호출이 일시적 네트워크 문제로 실패하면, 1회 그대로 재시도해본다 (API 키 문제가 아닌 경우가 많음).
 - 반복되는 문제가 발견되면, 이 문서(workflow)를 업데이트해서 같은 문제가 다시 발생하지 않도록 함.

@@ -8,13 +8,18 @@ from pathlib import Path
 
 from youtube_client import get_youtube_client
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 DEFAULT_KEYWORDS = [
-    "세무사",
-    "절세",
-    "종합소득세",
-    "부가가치세",
-    "연말정산",
-    "세금신고",
+    "종합소득세 신고",
+    "부가가치세 신고",
+    "연말정산 환급",
+    "증여세 절세",
+    "상속세 절세",
+    "세무사 상담",
+    "절세 방법",
+    "홈택스 신고",
 ]
 
 

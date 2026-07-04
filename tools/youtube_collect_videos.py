@@ -10,6 +10,9 @@ from pathlib import Path
 
 from youtube_client import get_youtube_client, parse_iso8601_duration
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 TMP_DIR = Path(__file__).resolve().parent.parent / ".tmp"
 
 

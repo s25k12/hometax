@@ -8,6 +8,9 @@ import os
 import sys
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 from dotenv import load_dotenv
 from notion_client import Client
 
@@ -23,9 +26,9 @@ def _get_client() -> Client:
     return Client(auth=token)
 
 
-def insert_video_row(client: Client, videos_db_id: str, video: dict, week_label: str):
+def insert_video_row(client: Client, videos_data_source_id: str, video: dict, week_label: str):
     client.pages.create(
-        parent={"database_id": videos_db_id},
+        parent={"type": "data_source_id", "data_source_id": videos_data_source_id},
         properties={
             "영상제목": {"title": [{"text": {"content": video["title"][:2000]}}]},
             "채널명": {"rich_text": [{"text": {"content": video.get("channel_title", "")}}]},
@@ -42,9 +45,9 @@ def insert_video_row(client: Client, videos_db_id: str, video: dict, week_label:
     )
 
 
-def insert_weekly_report_row(client: Client, reports_db_id: str, analysis: dict, format_summary: dict, video_count: int, sent: bool):
+def insert_weekly_report_row(client: Client, reports_data_source_id: str, analysis: dict, format_summary: dict, video_count: int, sent: bool):
     client.pages.create(
-        parent={"database_id": reports_db_id},
+        parent={"type": "data_source_id", "data_source_id": reports_data_source_id},
         properties={
             "제목": {"title": [{"text": {"content": f"세무 유튜브 주간 리포트 {analysis.get('week_label', '')}"}}]},
             "주차": {"rich_text": [{"text": {"content": analysis.get("week_label", "")}}]},
@@ -75,11 +78,11 @@ if __name__ == "__main__":
         print("먼저 video_stats.json과 analysis.json을 준비하세요.", file=sys.stderr)
         sys.exit(1)
 
-    videos_db_id = os.environ.get("NOTION_VIDEOS_DB_ID")
-    reports_db_id = os.environ.get("NOTION_REPORTS_DB_ID")
-    if not videos_db_id or not reports_db_id:
+    videos_data_source_id = os.environ.get("NOTION_VIDEOS_DATA_SOURCE_ID")
+    reports_data_source_id = os.environ.get("NOTION_REPORTS_DATA_SOURCE_ID")
+    if not videos_data_source_id or not reports_data_source_id:
         print(
-            ".env에 NOTION_VIDEOS_DB_ID, NOTION_REPORTS_DB_ID가 없습니다. "
+            ".env에 NOTION_VIDEOS_DATA_SOURCE_ID, NOTION_REPORTS_DATA_SOURCE_ID가 없습니다. "
             "먼저 python tools/notion_setup_databases.py 를 실행하세요.",
             file=sys.stderr,
         )
@@ -91,11 +94,11 @@ if __name__ == "__main__":
 
     client = _get_client()
     for video in stats.get("videos", []):
-        insert_video_row(client, videos_db_id, video, week_label)
+        insert_video_row(client, videos_data_source_id, video, week_label)
 
     insert_weekly_report_row(
         client,
-        reports_db_id,
+        reports_data_source_id,
         analysis,
         stats.get("format_summary", {}),
         len(stats.get("videos", [])),
